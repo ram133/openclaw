@@ -1,0 +1,24 @@
+name: Daily Activity Timestamp
+
+on:
+  schedule:
+    # 6:00 AM ChST (UTC+10) = 20:00 UTC previous day
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+
+jobs:
+  timestamp:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create or update activity timestamp
+        run: |
+          DATE=$(TZ=Pacific/Guam date +%Y-%m-%d)
+          echo "Last activity: $DATE (ChST)" > ACTIVITY.md
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ACTIVITY.md
+          git commit -m "Update activity timestamp: $DATE" || echo "No changes"
+          git push
